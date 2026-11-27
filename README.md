@@ -1,11 +1,26 @@
-# FidduPay Node.js SDK v2.6.25
+# FidduPay Node.js SDK v2.8.0
 
-[![version](https://img.shields.io/badge/version-v2.6.25-blue.svg?style=flat-square)](https://github.com/fiddupay/fiddupay-node)
+[![version](https://img.shields.io/badge/version-v2.8.0-blue.svg?style=flat-square)](https://github.com/fiddupay/fiddupay-node)
 [![npm downloads](https://img.shields.io/npm/dm/@fiddupay/node-sdk.svg?style=flat-square)](https://www.npmjs.com/package/@fiddupay/node-sdk)
 [![Build Status](https://github.com/fiddupay/fiddupay-node/workflows/CI%2FCD%20Pipeline/badge.svg)](https://github.com/fiddupay/fiddupay-node/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Official Node.js SDK for the FidduPay cryptocurrency payment gateway platform with **2-Mode Wallet System**.
+Official Node.js SDK for the FidduPay cryptocurrency payment gateway platform.
+
+## Core Integration Surface (6 Resources)
+
+In v2.8.0+, everything your backend needs to accept crypto payments, manage customer deposit wallets, issue payouts/refunds, and verify webhooks lives under **6 core resources**:
+
+| Resource | Purpose | Key Methods |
+| :--- | :--- | :--- |
+| **`client.payments`** | Checkout, Invoices, Address-Only & Cross-Chain | `create({ mode })`, `retrieve`, `list({ mode })`, `verify`, `cancel`, `getCrossChainQuote` |
+| **`client.customers`** | Custodial sub-wallets & sweeps | `create`, `list({ include_summary })`, `update`, `getDepositAddress`, `getBalances`, `getTransactions`, `payMerchant`, `sweep` |
+| **`client.withdrawals`** | Merchant master payouts & preflight | `preflight`, `create`, `retrieve`, `list`, `cancel` |
+| **`client.refunds`** | Payment refunds | `create`, `retrieve`, `list`, `complete` |
+| **`client.webhooks`** | Signature verification & delivery retries | `constructEvent`, `verifySignature`, `listDeliveries`, `retryDelivery`, `sendTest` |
+| **`client.balances`** | Balances, ledger, currencies & settings | `get`, `getHistory`, `listTransactions`, `listCurrencies`, `getSettings`, `updateSettings` |
+
+> **Advanced & Dashboard Namespaces:** Operational utilities live under `client.ops` (`wallets`, `analytics`, `auditLogs`, `websockets`, `crossChain`, `addressOnly`), and dashboard/account flows live under `client.account` (`merchants`, `security`, `notifications`, `contact`, `public`). All legacy top-level aliases remain supported with `@deprecated` notices until v3.0.
 
 ## Daily Volume Limits
 

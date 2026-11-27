@@ -12,7 +12,9 @@ import {
   RequestOptions,
   SelectionRequest,
   AddressOnlyStats,
-  AddressOnlyHealthStatus
+  AddressOnlyHealthStatus,
+  CrossChainQuoteRequest,
+  CrossChainQuoteResponse
 } from '../types';
 import { FidduPayValidationError } from '../errors';
 
@@ -104,7 +106,20 @@ export class Payments {
   }
 
   /**
-   * Create an address-only payment
+   * Request a cross-chain payment quote (Delora).
+   */
+  async getCrossChainQuote(params: CrossChainQuoteRequest, options?: RequestOptions): Promise<CrossChainQuoteResponse> {
+    const query = new URLSearchParams({
+      link_id: params.link_id,
+      sender_address: params.sender_address,
+      origin_chain_id: String(params.origin_chain_id),
+      origin_currency: params.origin_currency,
+    });
+    return this.client.get<CrossChainQuoteResponse>(`/api/v1/payments/cross-chain-quote?${query.toString()}`, options);
+  }
+
+  /**
+   * @deprecated Use `payments.create({ mode: 'address_only', ... })` instead.
    */
   async createAddressOnly(data: CreateAddressOnlyPaymentRequest, options?: RequestOptions): Promise<AddressOnlyPayment> {
     this.validateCreateAddressOnlyPayment(data);
@@ -157,6 +172,20 @@ export class Payments {
   }
 
   private validateCreatePayment(data: CreatePaymentRequest): void {
+    if (data.mode === 'address_only') {
+      const requested = data.requested_amount || data.amount;
+      if (!requested) {
+        throw new FidduPayValidationError('Requested amount is required for address_only mode', 'requested_amount');
+      }
+      if (!data.crypto_type) {
+        throw new FidduPayValidationError('Crypto type is required for address_only mode', 'crypto_type');
+      }
+      if (!data.merchant_address) {
+        throw new FidduPayValidationError('Merchant address is required for address_only mode', 'merchant_address');
+      }
+      return;
+    }
+
     // Validate that either amount or amount_usd is provided, but not both
     if (data.amount && data.amount_usd) {
       throw new FidduPayValidationError('Provide either amount or amount_usd, not both', 'amount');

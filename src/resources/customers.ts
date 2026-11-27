@@ -18,7 +18,9 @@ import {
     CustomerSummaryResponse,
     UnsweptAssetsSummaryResponse,
     BatchSweepRequest,
-    BatchSweepResponse
+    BatchSweepResponse,
+    UpdateCustomerRequest,
+    UnifiedSweepRequest
 } from '../types';
 
 /**
@@ -31,11 +33,25 @@ export class Customers {
     constructor(private client: HttpClient) { }
 
     /**
-     * Register a new customer in the gateway.
-     * This is required before provisioning wallets.
+     * Register a new customer in the gateway (auto-provisions designated wallets).
      */
     async register(data: CreateCustomerRequest, options?: RequestOptions): Promise<{ customer: MerchantCustomer; wallets: CustomerWallet[]; message: string }> {
         return this.client.post('/api/v1/merchants/customers', data, options);
+    }
+
+    /**
+     * Create (register) a new customer. Alias of `register()` for Stripe-consistent ergonomics.
+     */
+    async create(data: CreateCustomerRequest, options?: RequestOptions): Promise<{ customer: MerchantCustomer; wallets: CustomerWallet[]; message: string }> {
+        return this.register(data, options);
+    }
+
+    /**
+     * Unified customer update: update status, permissions, withdrawal limits, or deactivate
+     * in a single `PATCH /api/v1/merchants/customers/:external_id` call.
+     */
+    async update(externalId: string, data: UpdateCustomerRequest, options?: RequestOptions): Promise<{ customer?: MerchantCustomer; deactivated?: boolean; message: string }> {
+        return this.client.patch(`/api/v1/merchants/customers/${externalId}`, data, options);
     }
 
     /**
@@ -62,13 +78,15 @@ export class Customers {
 
     /**
      * List all registered customers for the merchant with pagination.
+     * Pass `include_summary: true` to include aggregate customer counts and balances in one call.
      */
-    async list(params?: ListCustomersParams, options?: RequestOptions): Promise<{
+    async list(params?: ListCustomersParams & { include_summary?: boolean }, options?: RequestOptions): Promise<{
         customers: MerchantCustomer[];
         total: number;
         has_more: boolean;
         limit: number;
         offset: number;
+        summary?: CustomerSummaryResponse;
     }> {
         const queryParams = new URLSearchParams();
 
@@ -89,21 +107,46 @@ export class Customers {
             has_more: boolean;
             limit: number;
             offset: number;
+            summary?: CustomerSummaryResponse;
         }>(path, options);
     }
 
     /**
-     * Sweep funds from a user's sub-account balance directly into the merchant's master balance.
-     * The system automatically calculates and securely auto-funds the required blockchain gas fee 
-     * from the Merchant's Master Wallet ledger, making it invisible to the customer.
+     * Unified sweep:
+     * - 1-arg form `sweep({ external_id?, sweep_mode?, sweep_scope?, crypto_type?, all_customers? })`
+     *   calls `POST /api/v1/merchants/sweeps` (handles both single-customer and batch sweeps).
+     * - Legacy 2-arg form `sweep(externalId, data)` remains supported for backward compatibility.
      */
-    async sweep(externalId: string, data: CustomerSweepRequest, options?: RequestOptions): Promise<{ sweeps: { crypto_type: string; amount: string }[]; message: string }> {
-        return this.client.post(`/api/v1/merchants/customers/${externalId}/sweep`, data, options);
+    async sweep(
+        data: UnifiedSweepRequest,
+        options?: RequestOptions
+    ): Promise<{ sweeps?: { crypto_type: string; amount: string }[]; status?: string; swept_wallets_count?: number; message: string }>;
+    async sweep(
+        externalId: string,
+        data: CustomerSweepRequest,
+        options?: RequestOptions
+    ): Promise<{ sweeps: { crypto_type: string; amount: string }[]; message: string }>;
+    async sweep(
+        externalIdOrData: string | UnifiedSweepRequest,
+        dataOrOptions?: CustomerSweepRequest | RequestOptions,
+        maybeOptions?: RequestOptions
+    ): Promise<any> {
+        if (typeof externalIdOrData === 'string') {
+            return this.client.post(
+                `/api/v1/merchants/customers/${externalIdOrData}/sweep`,
+                dataOrOptions as CustomerSweepRequest,
+                maybeOptions
+            );
+        }
+        return this.client.post(
+            '/api/v1/merchants/sweeps',
+            externalIdOrData,
+            dataOrOptions as RequestOptions | undefined
+        );
     }
 
     /**
-     * Deactivate a customer.
-     * This preserves their history but prevents further activity.
+     * @deprecated Use `customers.update(externalId, { deactivate: true })` instead.
      */
     async deactivate(externalId: string, options?: RequestOptions): Promise<{ message: string }> {
         return this.client.post(`/api/v1/merchants/customers/${externalId}/deactivate`, {}, options);

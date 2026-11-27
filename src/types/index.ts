@@ -117,8 +117,99 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-  user: MerchantProfile;
-  dashboard_token: string;
+  user?: MerchantProfile;
+  dashboard_token?: string;
+  session_expires_at?: string;
+  otp_required?: boolean;
+  totp_required?: boolean;
+  setup_required?: boolean;
+  challenge_id?: string;
+  expires_in?: number;
+  message?: string;
+}
+
+export interface VerifyLoginOtpRequest {
+  challenge_id: string;
+  code: string;
+  remember_me?: boolean;
+}
+
+export interface ResendLoginOtpRequest {
+  challenge_id: string;
+}
+
+export interface VerifyLoginTotpRequest {
+  challenge_id: string;
+  code: string;
+  remember_me?: boolean;
+}
+
+export interface StartTotpSetupRequest {
+  challenge_id: string;
+}
+
+export interface TotpSetupResponse {
+  secret: string;
+  otpauth_url: string;
+  recovery_codes: string[];
+  message: string;
+}
+
+export interface ConfirmTotpSetupRequest {
+  challenge_id: string;
+  code: string;
+  remember_me?: boolean;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  new_password: string;
+}
+
+export interface ResendVerificationRequest {
+  email: string;
+}
+
+export interface MerchantDevice {
+  id: number;
+  user_agent?: string | null;
+  last_ip?: string | null;
+  last_country?: string | null;
+  last_city?: string | null;
+  first_seen_at: string;
+  last_seen_at: string;
+  current: boolean;
+}
+
+export interface ListDevicesResponse {
+  devices: MerchantDevice[];
+}
+
+export interface RevokeDeviceResponse {
+  status: string;
+}
+
+export interface ExecutePayTransferRequest {
+  recipient_identifier: string;
+  crypto_type: CryptoType | string;
+  amount: string | number;
+  pin: string;
+}
+
+export interface ExecutePayTransferRecipient {
+  business_name: string;
+  username?: string | null;
+  pay_id?: string | null;
+}
+
+export interface ExecutePayTransferResponse {
+  status: string;
+  transaction_id: string;
+  recipient: ExecutePayTransferRecipient;
 }
 
 export type MerchantRole = 'MERCHANT' | 'ADMIN' | 'MODERATOR' | 'SUPER_ADMIN' | 'USER';
@@ -173,8 +264,14 @@ export interface MerchantProfile {
 }
 
 export interface CreatePaymentRequest {
+  /** Payment mode: 'checkout' (default), 'invoice', or 'address_only' */
+  mode?: 'checkout' | 'invoice' | 'address_only';
   amount?: string;
   amount_usd?: string;
+  /** Address-only mode: requested crypto amount (alias of `amount`) */
+  requested_amount?: string;
+  /** Address-only mode: merchant destination wallet address */
+  merchant_address?: string;
   crypto_type?: CryptoType;
   description?: string;
   metadata?: Record<string, any>;
@@ -302,6 +399,7 @@ export interface AddressOnlyHealthStatus {
 export interface ListPaymentsRequest {
   page?: number;
   page_size?: number;
+  mode?: 'checkout' | 'invoice';
   status?: PaymentStatus;
   crypto_type?: CryptoType;
   blockchain?: string;
@@ -469,6 +567,8 @@ export interface WalletConfig {
   crypto_type: CryptoType;
   network: string;
   address: string;
+  wallet_mode?: string;
+  sandbox_mode?: boolean;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -549,6 +649,8 @@ export interface ApproveWithdrawalRequest {
 }
 
 export interface Withdrawal {
+  id?: number;
+  merchant_id?: number;
   withdrawal_id: string;
   crypto_type: CryptoType;
   amount: string;
@@ -682,19 +784,39 @@ export interface BalanceHistory {
   points: BalanceTrendPoint[];
 }
 
+export type TransactionCategory = 'ALL' | 'DEPOSIT' | 'WITHDRAWAL' | 'SWEEP' | 'REFUND' | string;
+
+export interface ListUnifiedTransactionsParams {
+  page?: number;
+  page_size?: number;
+  limit?: number;
+  category?: TransactionCategory;
+  crypto_type?: CryptoType | string;
+  status?: string;
+  from_date?: string;
+  to_date?: string;
+  [key: string]: any;
+}
+
 export interface UnifiedTransaction {
   type: 'payment' | 'refund' | 'withdrawal' | 'deposit' | 'sweep' | string;
+  category?: 'deposit' | 'withdrawal' | 'sweep' | 'refund' | 'other' | string;
   id: string;
   crypto_amount: string;
   usd_amount: string;
   crypto_type: string;
   status: string;
-  transaction_hash?: string;
+  transaction_hash?: string | null;
+  destination_address?: string | null;
+  source_address?: string | null;
+  fee?: string;
+  description?: string | null;
   created_at: string;
 }
 
 export interface UnifiedTransactionsResponse {
   transactions: UnifiedTransaction[];
+  pagination?: PaginationInfo;
 }
 
 export interface ListBalanceHistoryParams {
@@ -1188,4 +1310,45 @@ export interface BatchSweepResponse {
   swept_cryptos: string[];
   message: string;
 }
+
+// ── v2.8.0 Consolidated API Types ───────────────────────────────────────────
+
+export interface UpdateCustomerRequest {
+  status?: 'active' | 'flagged' | 'suspended' | 'blocked';
+  reason?: string;
+  can_withdraw?: boolean;
+  withdrawal_limit?: string;
+  deactivate?: boolean;
+}
+
+export interface UnifiedSweepRequest {
+  /** Target a single customer sub-wallet; omit for a batch sweep across customers. */
+  external_id?: string;
+  /** Single-customer sweep mode (`ALL` | `NATIVE_ONLY` | `STABLE_ONLY` | `SPECIFIC`). */
+  sweep_mode?: 'ALL' | 'NATIVE_ONLY' | 'STABLE_ONLY' | 'SPECIFIC';
+  crypto_types?: string[];
+  amount?: string;
+  /** Batch sweep scope (`ALL` | `NETWORK_CURRENCY`). */
+  sweep_scope?: 'NETWORK_CURRENCY' | 'ALL';
+  /** Target crypto type when `sweep_scope` is `NETWORK_CURRENCY`. */
+  crypto_type?: string;
+  all_customers?: boolean;
+  pin?: string;
+}
+
+export interface WithdrawalPreflightParams {
+  crypto_type?: string;
+  amount?: string;
+}
+
+export interface WithdrawalPreflightResponse {
+  crypto_type?: string;
+  can_withdraw?: boolean;
+  wallet_ready?: boolean;
+  gas_status?: 'sufficient' | 'insufficient' | 'unchecked' | 'unknown';
+  gas_message?: string | null;
+  gas_estimates?: Record<string, any> | null;
+  notes?: string[];
+}
+
 

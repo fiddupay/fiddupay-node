@@ -3,10 +3,11 @@ import {
   Withdrawal,
   CreateWithdrawalRequest,
   ListWithdrawalsParams,
-  PaginatedResponse,
   GasCheckResponse,
   GasEstimatesResponse,
-  WithdrawalCapability
+  WithdrawalCapability,
+  WithdrawalPreflightParams,
+  WithdrawalPreflightResponse
 } from '../types';
 
 export class Withdrawals {
@@ -42,6 +43,30 @@ export class Withdrawals {
    */
   async get(withdrawalId: string): Promise<Withdrawal> {
     return this.client.request<Withdrawal>('GET', `/api/v1/merchants/withdrawals/${withdrawalId}`);
+  }
+
+  /**
+   * Retrieve withdrawal by ID (alias of `get()` for Stripe-consistent naming)
+   */
+  async retrieve(withdrawalId: string): Promise<Withdrawal> {
+    return this.get(withdrawalId);
+  }
+
+  /**
+   * Unified preflight check combining withdrawal capability, gas balance validation,
+   * and live network gas estimates in a single call.
+   */
+  async preflight(params?: WithdrawalPreflightParams): Promise<WithdrawalPreflightResponse> {
+    const queryParams = new URLSearchParams();
+    if (params?.crypto_type) {
+      queryParams.append('crypto_type', params.crypto_type);
+    }
+    if (params?.amount) {
+      queryParams.append('amount', params.amount);
+    }
+    const qs = queryParams.toString();
+    const url = `/api/v1/merchants/withdrawals/preflight${qs ? `?${qs}` : ''}`;
+    return this.client.request<WithdrawalPreflightResponse>('GET', url);
   }
 
   /**

@@ -1,14 +1,16 @@
 import { HttpClient } from '../client';
 import {
   BalanceAlert,
+  GasBalancesResponse,
+  ListDevicesResponse,
   ListSecurityAlertsParams,
   ListSecurityEventsParams,
   RequestOptions,
+  RevokeDeviceResponse,
   SecurityAlert,
   SecurityEvent,
   SecuritySettings,
   UpdatePasswordRequest,
-  GasBalancesResponse
 } from '../types';
 
 export class Security {
@@ -114,5 +116,19 @@ export class Security {
    */
   async updatePassword(data: UpdatePasswordRequest, options?: RequestOptions): Promise<{ message: string }> {
     return this.client.post('/api/v1/merchants/security/password', data, options);
+  }
+
+  /**
+   * List active known devices for the authenticated merchant
+   */
+  async listDevices(options?: RequestOptions): Promise<ListDevicesResponse> {
+    return this.client.get<ListDevicesResponse>('/api/v1/merchants/devices', options);
+  }
+
+  /**
+   * Revoke a known device and all active sessions bound to it
+   */
+  async revokeDevice(deviceId: number | string, options?: RequestOptions): Promise<RevokeDeviceResponse> {
+    return this.client.delete<RevokeDeviceResponse>(`/api/v1/merchants/devices/${deviceId}`, options);
   }
 }

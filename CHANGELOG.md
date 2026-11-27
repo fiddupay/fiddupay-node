@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.8.0] - 2026-11-27
+
+### Added
+- **Stripe-Simple 6-Resource Core Integration Surface**: Consolidated the primary SDK experience around 6 core top-level resources (`payments`, `customers`, `withdrawals`, `refunds`, `webhooks`, `balances`) so backend integrators are not overwhelmed by dashboard/ops endpoints.
+- **Separated `ops` & `account` Namespaces**: Grouped operational tools under `client.ops` (`wallets`, `analytics`, `auditLogs`, `websockets`, `crossChain`, `addressOnly`) and dashboard/account helpers under `client.account` (`merchants`, `security`, `notifications`, `contact`, `public`). Legacy top-level aliases remain fully functional with `@deprecated` JSDoc pointers until v3.0.
+- **Unified Payment Modes**: `payments.create()` and `payments.list()` now accept `mode: 'checkout' | 'invoice' | 'address_only'`, and `payments.getCrossChainQuote()` provides direct Delora cross-chain quoting.
+- **Unified Customer Lifecycle & Sweeps**: Added `customers.create()` (alias of `register()`), `customers.update(externalId, { status?, can_withdraw?, withdrawal_limit?, deactivate? })` (`PATCH /api/v1/merchants/customers/:external_id`), `customers.list({ include_summary: true })`, and unified 1-arg `customers.sweep({ external_id?, sweep_mode?, sweep_scope?, crypto_type?, all_customers? })` (`POST /api/v1/merchants/sweeps`) while keeping legacy 2-arg `customers.sweep(externalId, data)` 100% compatible.
+- **Unified Withdrawal Preflight**: Added `withdrawals.preflight({ crypto_type?, amount? })` (`GET /api/v1/merchants/withdrawals/preflight`) and `withdrawals.retrieve()` (alias of `get()`).
+- **Consolidated Balances & Settings**: Added `balances.listTransactions()`, `balances.listCurrencies()`, `balances.getSettings()`, and `balances.updateSettings()`.
+
+## [2.7.0] - 2026-11-26
+
+### Added
+- **Multi-Factor Login Flow (Email OTP & Authenticator TOTP)**: Added `merchants.verifyLoginOtp()`, `merchants.resendLoginOtp()`, `merchants.verifyLoginTotp()`, `merchants.startTotpSetup()`, and `merchants.confirmTotpSetup()` to support the backend v2.7.0 challenge-based login flow.
+- **Password Reset & Email Verification**: Added `merchants.requestPasswordReset()` (`POST /api/v1/merchants/forgot-password`), `merchants.resetPassword()` (`POST /api/v1/merchants/reset-password`), and `merchants.resendVerificationEmail()` (`POST /api/v1/merchants/resend-verification`).
+- **Known-Device Session Management**: Added `security.listDevices()` (`GET /api/v1/merchants/devices`) and `security.revokeDevice(deviceId)` (`DELETE /api/v1/merchants/devices/:device_id`) with typed `MerchantDevice` models.
+- **Merchant Currencies & Ecosystem Pay Transfers**: Added `merchants.getCurrencies()` (`GET /api/v1/merchants/currencies`) and `merchants.executePayTransfer()` (`POST /api/v1/merchants/pay/execute`) with typed `ExecutePayTransferRequest` / `ExecutePayTransferResponse` DTOs.
+- **Unified Transaction Category Filtering & Pagination**: Added typed `ListUnifiedTransactionsParams` (`category`: `'ALL' | 'DEPOSIT' | 'WITHDRAWAL' | 'SWEEP' | 'REFUND'`, `crypto_type`, `status`, `page`, `page_size`) and extended `UnifiedTransaction` / `UnifiedTransactionsResponse` with `category`, `destination_address`, `source_address`, `fee`, `description`, and `pagination`.
+
+### Changed
+- **`LoginResponse` Type**: Extended with optional `session_expires_at`, `otp_required`, `totp_required`, `setup_required`, `challenge_id`, `expires_in`, and `message` fields while staying backward-compatible.
+- **HTTP Client Auth & Error Handling**: Skipped `Authorization` header on all public v2.7.0 auth endpoints, updated `User-Agent` to `@fiddupay/node-sdk/2.7.0`, and preserved string backend error codes (e.g., `INVALID_TOTP`, `EMAIL_ALREADY_REGISTERED`) on `FidduPayAPIError.code`.
+
 ## [2.6.25] - 2026-08-12
 
 ### Added
