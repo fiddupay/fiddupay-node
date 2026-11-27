@@ -264,8 +264,14 @@ export interface MerchantProfile {
 }
 
 export interface CreatePaymentRequest {
+  /** Payment mode: 'checkout' (default), 'invoice', or 'address_only' */
+  mode?: 'checkout' | 'invoice' | 'address_only';
   amount?: string;
   amount_usd?: string;
+  /** Address-only mode: requested crypto amount (alias of `amount`) */
+  requested_amount?: string;
+  /** Address-only mode: merchant destination wallet address */
+  merchant_address?: string;
   crypto_type?: CryptoType;
   description?: string;
   metadata?: Record<string, any>;
@@ -393,6 +399,7 @@ export interface AddressOnlyHealthStatus {
 export interface ListPaymentsRequest {
   page?: number;
   page_size?: number;
+  mode?: 'checkout' | 'invoice';
   status?: PaymentStatus;
   crypto_type?: CryptoType;
   blockchain?: string;
@@ -1303,4 +1310,45 @@ export interface BatchSweepResponse {
   swept_cryptos: string[];
   message: string;
 }
+
+// ── v2.8.0 Consolidated API Types ───────────────────────────────────────────
+
+export interface UpdateCustomerRequest {
+  status?: 'active' | 'flagged' | 'suspended' | 'blocked';
+  reason?: string;
+  can_withdraw?: boolean;
+  withdrawal_limit?: string;
+  deactivate?: boolean;
+}
+
+export interface UnifiedSweepRequest {
+  /** Target a single customer sub-wallet; omit for a batch sweep across customers. */
+  external_id?: string;
+  /** Single-customer sweep mode (`ALL` | `NATIVE_ONLY` | `STABLE_ONLY` | `SPECIFIC`). */
+  sweep_mode?: 'ALL' | 'NATIVE_ONLY' | 'STABLE_ONLY' | 'SPECIFIC';
+  crypto_types?: string[];
+  amount?: string;
+  /** Batch sweep scope (`ALL` | `NETWORK_CURRENCY`). */
+  sweep_scope?: 'NETWORK_CURRENCY' | 'ALL';
+  /** Target crypto type when `sweep_scope` is `NETWORK_CURRENCY`. */
+  crypto_type?: string;
+  all_customers?: boolean;
+  pin?: string;
+}
+
+export interface WithdrawalPreflightParams {
+  crypto_type?: string;
+  amount?: string;
+}
+
+export interface WithdrawalPreflightResponse {
+  crypto_type?: string;
+  can_withdraw?: boolean;
+  wallet_ready?: boolean;
+  gas_status?: 'sufficient' | 'insufficient' | 'unchecked' | 'unknown';
+  gas_message?: string | null;
+  gas_estimates?: Record<string, any> | null;
+  notes?: string[];
+}
+
 

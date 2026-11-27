@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.8.0] - 2026-11-27
+
+### Added
+- **Stripe-Simple 6-Resource Core Integration Surface**: Consolidated the primary SDK experience around 6 core top-level resources (`payments`, `customers`, `withdrawals`, `refunds`, `webhooks`, `balances`) so backend integrators are not overwhelmed by dashboard/ops endpoints.
+- **Separated `ops` & `account` Namespaces**: Grouped operational tools under `client.ops` (`wallets`, `analytics`, `auditLogs`, `websockets`, `crossChain`, `addressOnly`) and dashboard/account helpers under `client.account` (`merchants`, `security`, `notifications`, `contact`, `public`). Legacy top-level aliases remain fully functional with `@deprecated` JSDoc pointers until v3.0.
+- **Unified Payment Modes**: `payments.create()` and `payments.list()` now accept `mode: 'checkout' | 'invoice' | 'address_only'`, and `payments.getCrossChainQuote()` provides direct Delora cross-chain quoting.
+- **Unified Customer Lifecycle & Sweeps**: Added `customers.create()` (alias of `register()`), `customers.update(externalId, { status?, can_withdraw?, withdrawal_limit?, deactivate? })` (`PATCH /api/v1/merchants/customers/:external_id`), `customers.list({ include_summary: true })`, and unified 1-arg `customers.sweep({ external_id?, sweep_mode?, sweep_scope?, crypto_type?, all_customers? })` (`POST /api/v1/merchants/sweeps`) while keeping legacy 2-arg `customers.sweep(externalId, data)` 100% compatible.
+- **Unified Withdrawal Preflight**: Added `withdrawals.preflight({ crypto_type?, amount? })` (`GET /api/v1/merchants/withdrawals/preflight`) and `withdrawals.retrieve()` (alias of `get()`).
+- **Consolidated Balances & Settings**: Added `balances.listTransactions()`, `balances.listCurrencies()`, `balances.getSettings()`, and `balances.updateSettings()`.
+
 ## [2.7.0] - 2026-11-26
 
 ### Added
