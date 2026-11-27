@@ -193,6 +193,25 @@ export interface RevokeDeviceResponse {
   status: string;
 }
 
+export interface ExecutePayTransferRequest {
+  recipient_identifier: string;
+  crypto_type: CryptoType | string;
+  amount: string | number;
+  pin: string;
+}
+
+export interface ExecutePayTransferRecipient {
+  business_name: string;
+  username?: string | null;
+  pay_id?: string | null;
+}
+
+export interface ExecutePayTransferResponse {
+  status: string;
+  transaction_id: string;
+  recipient: ExecutePayTransferRecipient;
+}
+
 export type MerchantRole = 'MERCHANT' | 'ADMIN' | 'MODERATOR' | 'SUPER_ADMIN' | 'USER';
 
 export interface TrustScore {

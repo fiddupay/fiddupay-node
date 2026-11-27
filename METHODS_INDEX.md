@@ -70,6 +70,8 @@
 - `fiddupay.merchants.getReadiness()` (aliasing `getStatus`)
 - `fiddupay.merchants.switchEnvironment()`
 - `fiddupay.merchants.claimUsername()`
+- `fiddupay.merchants.getCurrencies()` — list enabled currencies for the authenticated merchant
+- `fiddupay.merchants.executePayTransfer()` — execute Hybrid Universal Pay transfer by email, @username, or PayID
 - `fiddupay.merchants.updateKycDraft()`
 - `fiddupay.merchants.generateApiKey()`
 - `fiddupay.merchants.rotateApiKey()`

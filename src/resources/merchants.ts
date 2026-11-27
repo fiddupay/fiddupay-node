@@ -4,6 +4,8 @@ import {
   Balance,
   BalanceHistory,
   ConfirmTotpSetupRequest,
+  ExecutePayTransferRequest,
+  ExecutePayTransferResponse,
   ForgotPasswordRequest,
   LoginRequest,
   LoginResponse,
@@ -166,6 +168,23 @@ export class Merchants {
    */
   async claimUsername(username: string, options?: RequestOptions): Promise<{ status: string; message: string }> {
       return this.client.post('/api/v1/merchants/claim-username', { username }, options);
+  }
+
+  /**
+   * Get enabled currencies for the authenticated merchant
+   */
+  async getCurrencies(options?: RequestOptions): Promise<SupportedCurrenciesResponse> {
+    return this.client.get<SupportedCurrenciesResponse>('/api/v1/merchants/currencies', options);
+  }
+
+  /**
+   * Execute an ecosystem Pay transfer to another merchant by email, @username, or PayID
+   */
+  async executePayTransfer(
+    data: ExecutePayTransferRequest,
+    options?: RequestOptions
+  ): Promise<ExecutePayTransferResponse> {
+    return this.client.post<ExecutePayTransferResponse>('/api/v1/merchants/pay/execute', data, options);
   }
 
   async updateKycDraft(data: Record<string, any>, options?: RequestOptions): Promise<{ status: string; message: string }> {

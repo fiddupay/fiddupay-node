@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 - **Multi-Factor Login Flow (Email OTP & Authenticator TOTP)**: Added `merchants.verifyLoginOtp()`, `merchants.resendLoginOtp()`, `merchants.verifyLoginTotp()`, `merchants.startTotpSetup()`, and `merchants.confirmTotpSetup()` to support the backend v2.7.0 challenge-based login flow.
 - **Password Reset & Email Verification**: Added `merchants.requestPasswordReset()` (`POST /api/v1/merchants/forgot-password`), `merchants.resetPassword()` (`POST /api/v1/merchants/reset-password`), and `merchants.resendVerificationEmail()` (`POST /api/v1/merchants/resend-verification`).
 - **Known-Device Session Management**: Added `security.listDevices()` (`GET /api/v1/merchants/devices`) and `security.revokeDevice(deviceId)` (`DELETE /api/v1/merchants/devices/:device_id`) with typed `MerchantDevice` models.
+- **Merchant Currencies & Ecosystem Pay Transfers**: Added `merchants.getCurrencies()` (`GET /api/v1/merchants/currencies`) and `merchants.executePayTransfer()` (`POST /api/v1/merchants/pay/execute`) with typed `ExecutePayTransferRequest` / `ExecutePayTransferResponse` DTOs.
 - **Unified Transaction Category Filtering & Pagination**: Added typed `ListUnifiedTransactionsParams` (`category`: `'ALL' | 'DEPOSIT' | 'WITHDRAWAL' | 'SWEEP' | 'REFUND'`, `crypto_type`, `status`, `page`, `page_size`) and extended `UnifiedTransaction` / `UnifiedTransactionsResponse` with `category`, `destination_address`, `source_address`, `fee`, `description`, and `pagination`.
 
 ### Changed
