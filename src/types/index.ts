@@ -560,6 +560,8 @@ export interface WalletConfig {
   crypto_type: CryptoType;
   network: string;
   address: string;
+  wallet_mode?: string;
+  sandbox_mode?: boolean;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -640,6 +642,8 @@ export interface ApproveWithdrawalRequest {
 }
 
 export interface Withdrawal {
+  id?: number;
+  merchant_id?: number;
   withdrawal_id: string;
   crypto_type: CryptoType;
   amount: string;
