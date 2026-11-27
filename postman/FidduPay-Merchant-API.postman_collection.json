@@ -90,6 +90,12 @@
       "value": "dev_01J9EXAMPLE123456",
       "type": "string",
       "description": "Sample Trusted Device ID"
+    },
+    {
+      "key": "fromToken",
+      "value": "USDC",
+      "type": "string",
+      "description": "Origin token symbol or contract address for cross-chain quotes"
     }
   ],
   "auth": {
@@ -648,7 +654,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/payments/cross-chain-quote?link_id={{paymentLinkId}}&from_chain=137&from_token=0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+              "raw": "{{baseUrl}}/api/v1/payments/cross-chain-quote?link_id={{paymentLinkId}}&from_chain=137&from_token={{fromToken}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -671,8 +677,8 @@
                 },
                 {
                   "key": "from_token",
-                  "value": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
-                  "description": "Source token contract address"
+                  "value": "{{fromToken}}",
+                  "description": "Source token contract address (e.g. Polygon USDC)"
                 }
               ]
             },
