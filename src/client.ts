@@ -23,7 +23,7 @@ export class HttpClient {
       timeout: config.timeout || 30000,
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': '@fiddupay/node-sdk/2.6.25'
+        'User-Agent': '@fiddupay/node-sdk/2.7.0'
       },
       // Security configurations
       maxRedirects: 0, // Prevent redirect attacks
@@ -70,7 +70,10 @@ export class HttpClient {
   private handleAPIError(response: AxiosResponse): Error {
     const { status, data } = response;
     const message = data?.error?.message || data?.message || 'API request failed';
-    const code = data?.error?.code || data?.code;
+    const code =
+      data?.error?.code ||
+      data?.code ||
+      (typeof data?.error === 'string' ? data.error : undefined);
     const requestId = response.headers['x-request-id'];
 
     switch (status) {
@@ -83,6 +86,23 @@ export class HttpClient {
       default:
         return new FidduPayAPIError(message, status, code, requestId);
     }
+  }
+
+  private isPublicAuthPath(path: string): boolean {
+    const cleanPath = path.split('?')[0];
+    return (
+      cleanPath === '/api/v1/merchants/register' ||
+      cleanPath === '/api/v1/merchants/login' ||
+      cleanPath === '/api/v1/merchants/login/verify-otp' ||
+      cleanPath === '/api/v1/merchants/login/resend-otp' ||
+      cleanPath === '/api/v1/merchants/login/verify-totp' ||
+      cleanPath === '/api/v1/merchants/login/setup-2fa' ||
+      cleanPath === '/api/v1/merchants/login/setup-2fa/confirm' ||
+      cleanPath === '/api/v1/merchants/forgot-password' ||
+      cleanPath === '/api/v1/merchants/reset-password' ||
+      cleanPath === '/api/v1/merchants/verify-email' ||
+      cleanPath === '/api/v1/merchants/resend-verification'
+    );
   }
 
   private generateRequestId(): string {
@@ -109,8 +129,8 @@ export class HttpClient {
       config.data = data;
     }
 
-    // Don't add Authorization header for registration endpoint or registration key
-    if (path !== '/api/v1/merchants/register' && path !== '/api/v1/merchants/login' && this.apiKey !== 'registration_key') {
+    // Don't add Authorization header for public auth endpoints or registration key
+    if (!this.isPublicAuthPath(path) && this.apiKey !== 'registration_key') {
       config.headers = {
         'Authorization': `Bearer ${this.apiKey}`
       };

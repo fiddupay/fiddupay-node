@@ -56,6 +56,14 @@
 ## Merchants (`fiddupay.merchants`)
 - `fiddupay.merchants.register()`
 - `fiddupay.merchants.login()`
+- `fiddupay.merchants.verifyLoginOtp()` — verify 6-digit emailed login OTP
+- `fiddupay.merchants.resendLoginOtp()` — resend login OTP for active challenge
+- `fiddupay.merchants.verifyLoginTotp()` — verify 6-digit authenticator TOTP code
+- `fiddupay.merchants.startTotpSetup()` — start mandatory authenticator setup during login
+- `fiddupay.merchants.confirmTotpSetup()` — confirm authenticator setup and finalize login
+- `fiddupay.merchants.requestPasswordReset()` — request single-use password reset email
+- `fiddupay.merchants.resetPassword()` — complete password reset with single-use token
+- `fiddupay.merchants.resendVerificationEmail()` — resend account email verification link
 - `fiddupay.merchants.logout()`
 - `fiddupay.merchants.retrieve()` (Profile)
 - `fiddupay.merchants.getStatus()`
@@ -103,6 +111,9 @@
 - `fiddupay.security.toggleCustomerWalletLock()`
 - `fiddupay.security.setTransactionPin()`
 - `fiddupay.security.verifyTransactionPin()`
+- `fiddupay.security.updatePassword()` — rotate account password
+- `fiddupay.security.listDevices()` — list active known devices
+- `fiddupay.security.revokeDevice()` — revoke a known device and its sessions
 - `fiddupay.security.gasCheck()`
 
 ## Transactions (`fiddupay.transactions`)

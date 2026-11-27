@@ -3,6 +3,8 @@ import {
   AuditLog,
   Balance,
   BalanceHistory,
+  ConfirmTotpSetupRequest,
+  ForgotPasswordRequest,
   LoginRequest,
   LoginResponse,
   Merchant,
@@ -12,9 +14,16 @@ import {
   MerchantSettingsUpdateResponse,
   PricingResponse,
   RequestOptions,
+  ResendLoginOtpRequest,
+  ResendVerificationRequest,
+  ResetPasswordRequest,
+  StartTotpSetupRequest,
   SupportedCurrenciesResponse,
   SystemStatus,
+  TotpSetupResponse,
   UnifiedSettingsRequest,
+  VerifyLoginOtpRequest,
+  VerifyLoginTotpRequest,
 } from '../types';
 
 export class Merchants {
@@ -24,16 +33,95 @@ export class Merchants {
    * Register new merchant
    */
   async register(
-    data: MerchantRegistrationRequest
+    data: MerchantRegistrationRequest,
+    options?: RequestOptions
   ): Promise<LoginResponse> {
+    if (options) {
+      return this.client.request('POST', '/api/v1/merchants/register', data, options);
+    }
     return this.client.request('POST', '/api/v1/merchants/register', data);
   }
 
   /**
-   * Login merchant (public endpoint - no auth required)
+   * Login merchant (public endpoint - no auth required).
+   * May return an authenticated session or a multi-factor challenge (`otp_required`, `totp_required`, or `setup_required`).
    */
-  async login(data: LoginRequest): Promise<LoginResponse> {
-    return this.client.request('POST', '/api/v1/merchants/login', data);
+  async login(data: LoginRequest, options?: RequestOptions): Promise<LoginResponse> {
+    return this.client.request('POST', '/api/v1/merchants/login', data, options);
+  }
+
+  /**
+   * Verify emailed 6-digit login OTP code
+   */
+  async verifyLoginOtp(data: VerifyLoginOtpRequest, options?: RequestOptions): Promise<LoginResponse> {
+    return this.client.request('POST', '/api/v1/merchants/login/verify-otp', data, options);
+  }
+
+  /**
+   * Resend login OTP code for an active challenge
+   */
+  async resendLoginOtp(
+    data: ResendLoginOtpRequest,
+    options?: RequestOptions
+  ): Promise<{ challenge_id?: string; expires_in?: number; message: string }> {
+    return this.client.request('POST', '/api/v1/merchants/login/resend-otp', data, options);
+  }
+
+  /**
+   * Verify 6-digit authenticator (TOTP) code during login
+   */
+  async verifyLoginTotp(data: VerifyLoginTotpRequest, options?: RequestOptions): Promise<LoginResponse> {
+    return this.client.request('POST', '/api/v1/merchants/login/verify-totp', data, options);
+  }
+
+  /**
+   * Start mandatory authenticator (TOTP) setup during login
+   */
+  async startTotpSetup(
+    data: StartTotpSetupRequest,
+    options?: RequestOptions
+  ): Promise<TotpSetupResponse> {
+    return this.client.request('POST', '/api/v1/merchants/login/setup-2fa', data, options);
+  }
+
+  /**
+   * Confirm authenticator (TOTP) setup with a 6-digit code and complete login
+   */
+  async confirmTotpSetup(
+    data: ConfirmTotpSetupRequest,
+    options?: RequestOptions
+  ): Promise<LoginResponse> {
+    return this.client.request('POST', '/api/v1/merchants/login/setup-2fa/confirm', data, options);
+  }
+
+  /**
+   * Request a single-use password reset link via email (public endpoint)
+   */
+  async requestPasswordReset(
+    data: ForgotPasswordRequest,
+    options?: RequestOptions
+  ): Promise<{ message: string }> {
+    return this.client.request('POST', '/api/v1/merchants/forgot-password', data, options);
+  }
+
+  /**
+   * Reset merchant password using a single-use reset token (public endpoint)
+   */
+  async resetPassword(
+    data: ResetPasswordRequest,
+    options?: RequestOptions
+  ): Promise<{ message: string }> {
+    return this.client.request('POST', '/api/v1/merchants/reset-password', data, options);
+  }
+
+  /**
+   * Resend account email verification link (public endpoint)
+   */
+  async resendVerificationEmail(
+    data: ResendVerificationRequest,
+    options?: RequestOptions
+  ): Promise<{ message: string }> {
+    return this.client.request('POST', '/api/v1/merchants/resend-verification', data, options);
   }
 
   /**

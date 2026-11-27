@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.0] - 2026-11-26
+
+### Added
+- **Multi-Factor Login Flow (Email OTP & Authenticator TOTP)**: Added `merchants.verifyLoginOtp()`, `merchants.resendLoginOtp()`, `merchants.verifyLoginTotp()`, `merchants.startTotpSetup()`, and `merchants.confirmTotpSetup()` to support the backend v2.7.0 challenge-based login flow.
+- **Password Reset & Email Verification**: Added `merchants.requestPasswordReset()` (`POST /api/v1/merchants/forgot-password`), `merchants.resetPassword()` (`POST /api/v1/merchants/reset-password`), and `merchants.resendVerificationEmail()` (`POST /api/v1/merchants/resend-verification`).
+- **Known-Device Session Management**: Added `security.listDevices()` (`GET /api/v1/merchants/devices`) and `security.revokeDevice(deviceId)` (`DELETE /api/v1/merchants/devices/:device_id`) with typed `MerchantDevice` models.
+- **Unified Transaction Category Filtering & Pagination**: Added typed `ListUnifiedTransactionsParams` (`category`: `'ALL' | 'DEPOSIT' | 'WITHDRAWAL' | 'SWEEP' | 'REFUND'`, `crypto_type`, `status`, `page`, `page_size`) and extended `UnifiedTransaction` / `UnifiedTransactionsResponse` with `category`, `destination_address`, `source_address`, `fee`, `description`, and `pagination`.
+
+### Changed
+- **`LoginResponse` Type**: Extended with optional `session_expires_at`, `otp_required`, `totp_required`, `setup_required`, `challenge_id`, `expires_in`, and `message` fields while staying backward-compatible.
+- **HTTP Client Auth & Error Handling**: Skipped `Authorization` header on all public v2.7.0 auth endpoints, updated `User-Agent` to `@fiddupay/node-sdk/2.7.0`, and preserved string backend error codes (e.g., `INVALID_TOTP`, `EMAIL_ALREADY_REGISTERED`) on `FidduPayAPIError.code`.
+
 ## [2.6.25] - 2026-08-12
 
 ### Added
