@@ -23,7 +23,7 @@ export class HttpClient {
       timeout: config.timeout || 30000,
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': '@fiddupay/node-sdk/2.7.0'
+        'User-Agent': '@fiddupay/node-sdk/2.8.0'
       },
       // Security configurations
       maxRedirects: 0, // Prevent redirect attacks
