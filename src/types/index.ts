@@ -1351,4 +1351,80 @@ export interface WithdrawalPreflightResponse {
   notes?: string[];
 }
 
+export interface SodaxSwapConfig {
+  enabled: boolean;
+  sodax_protocol_fee_bps: number;
+  partner_fee_bps: number;
+  max_partner_fee_bps: number;
+  max_slippage_bps: number;
+  quote_ttl_secs: number;
+  min_tx_usd: number;
+  max_tx_usd: number;
+  merchant_daily_limit_usd: number;
+}
+
+export interface SodaxQuoteRequest {
+  source_crypto: string;
+  dest_crypto: string;
+  amount: string;
+  partner_fee_bps?: number;
+  slippage_bps?: number;
+  idempotency_key?: string;
+}
+
+export interface SodaxQuoteResponse {
+  swap_id: string;
+  idempotency_key: string;
+  source_chain: string;
+  source_asset: string;
+  source_address: string;
+  source_amount: string;
+  dest_chain: string;
+  dest_asset: string;
+  dest_address: string;
+  quoted_dest_amount: string;
+  min_dest_amount: string;
+  sodax_protocol_fee_bps: number;
+  partner_fee_bps: number;
+  partner_fee_est_usd: string;
+  oracle_reference_usd: string;
+  oracle_deviation_bps: number;
+  quote_expires_at: string;
+  status: string;
+}
+
+export interface SodaxSwapRecord {
+  swap_id: string;
+  merchant_id: number;
+  source_chain: string;
+  source_asset: string;
+  source_amount: string;
+  dest_chain: string;
+  dest_asset: string;
+  dest_address: string;
+  quoted_dest_amount: string;
+  min_dest_amount: string;
+  actual_dest_amount?: string | null;
+  sodax_protocol_fee_bps: number;
+  partner_fee_bps: number;
+  partner_fee_est_usd: string;
+  sodax_intent_id?: string | null;
+  source_tx_hash?: string | null;
+  dest_tx_hash?: string | null;
+  status: string;
+  failure_reason?: string | null;
+  quote_expires_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SodaxSwapsListParams {
+  limit?: number;
+  offset?: number;
+}
+
+export interface SodaxSwapsListResponse {
+  swaps: SodaxSwapRecord[];
+}
+
 

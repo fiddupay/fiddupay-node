@@ -6,7 +6,13 @@ import {
   GeneratedWalletResponse,
   GasCheckResponse,
   GasEstimatesResponse,
-  WithdrawalCapability
+  WithdrawalCapability,
+  SodaxSwapConfig,
+  SodaxQuoteRequest,
+  SodaxQuoteResponse,
+  SodaxSwapRecord,
+  SodaxSwapsListParams,
+  SodaxSwapsListResponse,
 } from '../types';
 
 export class Wallets {
@@ -95,5 +101,68 @@ export class Wallets {
    */
   async revoke(cryptoType: string, options?: RequestOptions): Promise<{ success: boolean; message: string }> {
     return this.client.request<{ success: boolean; message: string }>('DELETE', `/api/v1/merchants/wallets/${cryptoType}`);
+  }
+
+  // ============================================================================
+  // SODAX Cross-Chain Master Wallet Sweeps
+  // ============================================================================
+
+  /**
+   * Retrieve public-safe SODAX cross-chain swap fee & USD guardrail configuration
+   */
+  async getSodaxConfig(options?: RequestOptions): Promise<SodaxSwapConfig> {
+    return this.client.get<SodaxSwapConfig>('/api/v1/merchants/wallets/sodax/config', options);
+  }
+
+  /**
+   * Request a verified cross-chain sweep quote pinned to the merchant's active Master Wallet
+   */
+  async createSodaxQuote(
+    data: SodaxQuoteRequest,
+    options?: RequestOptions
+  ): Promise<SodaxQuoteResponse> {
+    return this.client.post<SodaxQuoteResponse>('/api/v1/merchants/wallets/sodax/quote', data, options);
+  }
+
+  /**
+   * Submit a broadcast source-chain transaction hash for a verified SODAX swap quote
+   */
+  async submitSodaxTx(
+    swapId: string,
+    sourceTxHash: string,
+    options?: RequestOptions
+  ): Promise<SodaxSwapRecord> {
+    return this.client.post<SodaxSwapRecord>(
+      `/api/v1/merchants/wallets/sodax/${encodeURIComponent(swapId)}/submit-tx`,
+      { source_tx_hash: sourceTxHash },
+      options
+    );
+  }
+
+  /**
+   * List SODAX cross-chain swaps for the authenticated merchant
+   */
+  async listSodaxSwaps(
+    params?: SodaxSwapsListParams,
+    options?: RequestOptions
+  ): Promise<SodaxSwapsListResponse> {
+    const query = new URLSearchParams();
+    if (params?.limit !== undefined) query.append('limit', String(params.limit));
+    if (params?.offset !== undefined) query.append('offset', String(params.offset));
+    const qs = query.toString();
+    return this.client.get<SodaxSwapsListResponse>(
+      `/api/v1/merchants/wallets/sodax/swaps${qs ? `?${qs}` : ''}`,
+      options
+    );
+  }
+
+  /**
+   * Fetch status and settlement lineage for a single SODAX cross-chain swap
+   */
+  async getSodaxSwap(swapId: string, options?: RequestOptions): Promise<SodaxSwapRecord> {
+    return this.client.get<SodaxSwapRecord>(
+      `/api/v1/merchants/wallets/sodax/swaps/${encodeURIComponent(swapId)}`,
+      options
+    );
   }
 }

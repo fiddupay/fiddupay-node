@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.8.1] - 2026-12-02
+
+### Added
+- **SODAX Cross-Chain Master Wallet Sweeps**: Added 5 typed methods on `client.wallets` / `client.ops.wallets`:
+  - `getSodaxConfig()` (`GET /api/v1/merchants/wallets/sodax/config`)
+  - `createSodaxQuote(data)` (`POST /api/v1/merchants/wallets/sodax/quote`)
+  - `submitSodaxTx(swapId, sourceTxHash)` (`POST /api/v1/merchants/wallets/sodax/:swap_id/submit-tx`)
+  - `listSodaxSwaps(params?)` (`GET /api/v1/merchants/wallets/sodax/swaps`)
+  - `getSodaxSwap(swapId)` (`GET /api/v1/merchants/wallets/sodax/swaps/:swap_id`)
+- Exported TypeScript interfaces: `SodaxSwapConfig`, `SodaxQuoteRequest`, `SodaxQuoteResponse`, `SodaxSwapRecord`, `SodaxSwapsListParams`, and `SodaxSwapsListResponse`.
+
 ## [2.8.0] - 2026-11-27
 
 ### Added
